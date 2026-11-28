@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Business Work Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--surface:#fff;--ink:#14212b;--muted:#5d6e7b;--line:#d5dde3;--accent:#0b6e6e;--accent-ink:#fff;--warn:#b26a00;--warn-bg:#fff1d6;--bad:#b3261e;--bad-bg:#fde4e1;--ok:#1e7a46;--ok-bg:#dff3e6;--font:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e161c;--surface:#16212a;--ink:#e6edf2;--muted:#8fa1ae;--line:#26343f;--accent:#3fb5b0;--accent-ink:#06201f;--warn:#f0b34d;--warn-bg:#3a2d12;--bad:#ff8a80;--bad-bg:#3b1c1a;--ok:#6fd49a;--ok-bg:#12301f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e161c;--surface:#16212a;--ink:#e6edf2;--muted:#8fa1ae;--line:#26343f;--accent:#3fb5b0;--accent-ink:#06201f;--warn:#f0b34d;--warn-bg:#3a2d12;--bad:#ff8a80;--bad-bg:#3b1c1a;--ok:#6fd49a;--ok-bg:#12301f;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+.wrap{max-width:860px;margin:0 auto;padding:20px 16px 48px}
+header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:16px}
+h1{font-size:26px;line-height:1.15;margin:0;font-weight:800;letter-spacing:-.02em}
+.date{color:var(--muted);font-size:13px;margin-top:4px}
+button,input,select,textarea{font:inherit;color:inherit}
+.btn{border:1px solid var(--line);background:var(--surface);padding:8px 14px;border-radius:8px;cursor:pointer;font-weight:500}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:16px}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.stat b{display:block;font-size:28px;line-height:1.1;font-weight:800}
+.stat span{color:var(--muted);font-size:13px}
+.stat.hot b{color:var(--bad)}
+.tabs{display:flex;gap:4px;border-bottom:2px solid var(--line);margin-bottom:14px;overflow-x:auto}
+.tab{background:none;border:0;padding:10px 14px;cursor:pointer;font-weight:700;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-2px;white-space:nowrap}
+.tab[aria-selected="true"]{color:var(--accent);border-bottom-color:var(--accent)}
+form.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px;margin-bottom:14px}
+form.add .wide{grid-column:1/-1}
+input,select,textarea{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{resize:vertical;min-height:60px}
+label{font-size:12px;color:var(--muted);display:block;margin-bottom:3px}
+.list{display:flex;flex-direction:column;gap:8px}
+.item{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);border-radius:8px;padding:10px 12px;display:flex;gap:10px;align-items:flex-start}
+.item.done{opacity:.6}.item.done .t{text-decoration:line-through}
+.item.high{border-left-color:var(--bad)}.item.medium{border-left-color:var(--warn)}
+.item input[type=checkbox]{width:18px;height:18px;margin-top:3px;flex:none}
+.body{flex:1;min-width:0}
+.t{font-weight:700;overflow-wrap:anywhere}
+.n{color:var(--muted);font-size:13px;overflow-wrap:anywhere}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chip{font-size:12px;padding:2px 8px;border-radius:99px;background:var(--bg);border:1px solid var(--line);color:var(--muted)}
+.chip.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.chip.warn{background:var(--warn-bg);color:var(--warn);border-color:transparent}
+.chip.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.del{background:none;border:0;color:var(--muted);cursor:pointer;font-size:20px;line-height:1;padding:2px 6px}
+.del:hover{color:var(--bad)}
+.empty{text-align:center;color:var(--muted);padding:28px 12px;border:1px dashed var(--line);border-radius:10px}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:8px;font-size:14px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+@media (prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1>Business work tracker</h1><div class="date" id="today"></div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="theme">Dark / light</button><button class="btn primary" id="copy">Copy daily report</button></div>
+</header>
+<section class="stats" id="stats" aria-label="Summary"></section>
+<div class="tabs" role="tablist" id="tabs"></div>
+<div id="panel"></div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<script>
+var KEY="biz-tracker-v1";
+function iso(d){var x=new Date(d.getTime()-d.getTimezoneOffset()*60000);return x.toISOString().slice(0,10)}
+function addDays(n){var d=new Date();d.setDate(d.getDate()+n);return iso(d)}
+var TODAY=iso(new Date());
+function seed(){return{
+ updates:[{id:1,title:"Sent revised quotation to client",note:"Waiting for their approval on pricing.",project:"Sales",date:TODAY},
+          {id:2,title:"Finished monthly stock check",note:"Two items short, reorder raised.",project:"Operations",date:TODAY}],
+ tasks:[{id:3,title:"Prepare GST invoice summary",note:"",owner:"Me",due:addDays(1),priority:"high",done:false},
+        {id:4,title:"Update vendor price list",note:"",owner:"Me",due:addDays(4),priority:"medium",done:false}],
+ follows:[{id:5,title:"Payment reminder",note:"Invoice pending since last week.",who:"Mr. Sharma",next:TODAY,done:false},
+          {id:6,title:"Confirm delivery date",note:"",who:"ABC Traders",next:addDays(2),done:false}]}}
+var S,tab="updates";
+try{S=JSON.parse(localStorage.getItem(KEY)||"null")}catch(e){S=null}
+if(!S||!S.updates){S=seed()}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function fmt(d){if(!d)return"No date";var p=d.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("en-IN",{day:"numeric",month:"short"})}
+function dueChip(d,done){if(done)return'<span class="chip ok">Done</span>';if(!d)return"";if(d<TODAY)return'<span class="chip bad">Overdue · '+fmt(d)+'</span>';if(d===TODAY)return'<span class="chip warn">Today</span>';return'<span class="chip">'+fmt(d)+'</span>'}
+function toast(m){var t=document.getElementById("toast");t.textContent=m;t.className="toast show";setTimeout(function(){t.className="toast"},1800)}
+function uid(){return Date.now()+Math.floor(Math.random()*1000)}
+function stats(){
+ var open=S.tasks.filter(function(t){return!t.done}),od=open.filter(function(t){return t.due&&t.due<TODAY}).length;
+ var fo=S.follows.filter(function(f){return!f.done}),fd=fo.filter(function(f){return f.next&&f.next<=TODAY}).length;
+ var td=S.updates.filter(function(u){return u.date===TODAY}).length;
+ document.getElementById("stats").innerHTML=
+  '<div class="stat"><b>'+td+'</b><span>Updates today</span></div>'+
+  '<div class="stat"><b>'+open.length+'</b><span>Pending tasks</span></div>'+
+  '<div class="stat'+(od?' hot':'')+'"><b>'+od+'</b><span>Overdue tasks</span></div>'+
+  '<div class="stat'+(fd?' hot':'')+'"><b>'+fd+'</b><span>Follow-ups due now</span></div>'}
+function tabs(){
+ var names={updates:"Work updates",tasks:"Pending work",follows:"Follow-ups"};
+ document.getElementById("tabs").innerHTML=Object.keys(names).map(function(k){
+  return'<button class="tab" role="tab" data-tab="'+k+'" aria-selected="'+(k===tab)+'">'+names[k]+'</button>'}).join("")}
+function form(){
+ if(tab==="updates")return'<form class="add" id="f"><div class="wide"><label for="a">What did you do?</label><input id="a" required placeholder="e.g. Met supplier about new order"></div><div><label for="b">Project / area</label><input id="b" placeholder="Sales, Accounts…"></div><div><label for="c">Date</label><input id="c" type="date" value="'+TODAY+'"></div><div class="wide"><label for="d">Notes</label><textarea id="d" placeholder="Result, numbers, next step"></textarea></div><div><button class="btn primary" type="submit">Add update</button></div></form>';
+ if(tab==="tasks")return'<form class="add" id="f"><div class="wide"><label for="a">Pending work</label><input id="a" required placeholder="e.g. Prepare monthly report"></div><div><label for="b">Owner</label><input id="b" placeholder="Me / team member"></div><div><label for="c">Due date</label><input id="c" type="date" value="'+addDays(1)+'"></div><div><label for="e">Priority</label><select id="e"><option value="high">High</option><option value="medium" selected>Medium</option><option value="low">Low</option></select></div><div class="wide"><label for="d">Notes</label><textarea id="d"></textarea></div><div><button class="btn primary" type="submit">Add task</button></div></form>';
+ return'<form class="add" id="f"><div class="wide"><label for="a">Follow-up about</label><input id="a" required placeholder="e.g. Payment reminder"></div><div><label for="b">Who to follow up with</label><input id="b" required placeholder="Client / vendor name"></div><div><label for="c">Next follow-up date</label><input id="c" type="date" value="'+addDays(1)+'"></div><div class="wide"><label for="d">Notes</label><textarea id="d" placeholder="What was said last time"></textarea></div><div><button class="btn primary" type="submit">Add follow-up</button></div></form>'}
+function rows(){
+ var h="";
+ if(tab==="updates"){
+  var u=S.updates.slice().sort(function(a,b){return b.date<a.date?-1:b.date>a.date?1:b.id-a.id});
+  h=u.map(function(x){return'<div class="item"><div class="body"><div class="t">'+esc(x.title)+'</div>'+(x.note?'<div class="n">'+esc(x.note)+'</div>':'')+'<div class="meta"><span class="chip">'+fmt(x.date)+'</span>'+(x.project?'<span class="chip">'+esc(x.project)+'</span>':'')+'</div></div><button class="del" data-del="'+x.id+'" aria-label="Delete update">×</button></div>'}).join("");
+ }else{
+  var key=tab==="tasks"?"due":"next",arr=S[tab].slice().sort(function(a,b){if(a.done!==b.done)return a.done?1:-1;return(a[key]||"9")<(b[key]||"9")?-1:1});
+  h=arr.map(function(x){
+   var chips=tab==="tasks"?dueChip(x.due,x.done)+'<span class="chip">'+esc(x.priority)+' priority</span>'+(x.owner?'<span class="chip">'+esc(x.owner)+'</span>':''):dueChip(x.next,x.done)+'<span class="chip">'+esc(x.who)+'</span>';
+   return'<div class="item '+(tab==="tasks"?x.priority:'')+(x.done?' done':'')+'"><input type="checkbox" data-done="'+x.id+'" '+(x.done?'checked':'')+' aria-label="Mark done"><div class="body"><div class="t">'+esc(x.title)+'</div>'+(x.note?'<div class="n">'+esc(x.note)+'</div>':'')+'<div class="meta">'+chips+'</div></div><button class="del" data-del="'+x.id+'" aria-label="Delete">×</button></div>'}).join("");
+ }
+ return'<div class="list">'+(h||'<div class="empty">Nothing here yet. Add your first entry above.</div>')+'</div>'}
+function render(){stats();tabs();document.getElementById("panel").innerHTML=form()+rows()}
+document.getElementById("today").textContent=new Date().toLocaleDateString("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+document.addEventListener("click",function(e){
+ var t=e.target;
+ if(t.dataset.tab){tab=t.dataset.tab;render();return}
+ if(t.dataset.del){var id=+t.dataset.del;S[tab]=S[tab].filter(function(x){return x.id!==id});save();render();return}
+});
+document.addEventListener("change",function(e){
+ var t=e.target;if(t.dataset.done){var id=+t.dataset.done;S[tab].forEach(function(x){if(x.id===id)x.done=t.checked});save();render()}
+});
+document.addEventListener("submit",function(e){
+ e.preventDefault();var v=function(i){var el=document.getElementById(i);return el?el.value.trim():""};
+ var id=uid();
+ if(tab==="updates")S.updates.push({id:id,title:v("a"),project:v("b"),date:v("c")||TODAY,note:v("d")});
+ else if(tab==="tasks")S.tasks.push({id:id,title:v("a"),owner:v("b"),due:v("c"),priority:v("e"),note:v("d"),done:false});
+ else S.follows.push({id:id,title:v("a"),who:v("b"),next:v("c"),note:v("d"),done:false});
+ save();render();toast("Added")});
+document.getElementById("theme").onclick=function(){var r=document.documentElement,dark=r.dataset.theme==="dark"||(r.dataset.theme!=="light"&&matchMedia("(prefers-color-scheme:dark)").matches);r.dataset.theme=dark?"light":"dark"};
+document.getElementById("copy").onclick=function(){
+ var L=["BUSINESS WORK REPORT - "+fmt(TODAY),"","Work done today:"];
+ var u=S.updates.filter(function(x){return x.date===TODAY});
+ L=L.concat(u.length?u.map(function(x){return"- "+x.title+(x.note?" ("+x.note+")":"")}):["- None logged"]);
+ L.push("","Pending work:");
+ var p=S.tasks.filter(function(x){return!x.done});
+ L=L.concat(p.length?p.map(function(x){return"- "+x.title+" | due "+fmt(x.due)+" | "+x.priority}):["- None"]);
+ L.push("","Follow-ups:");
+ var f=S.follows.filter(function(x){return!x.done});
+ L=L.concat(f.length?f.map(function(x){return"- "+x.who+": "+x.title+" | on "+fmt(x.next)}):["- None"]);
+ var txt=L.join("\n");
+ try{navigator.clipboard.writeText(txt).then(function(){toast("Report copied")},function(){toast("Copy not allowed here")})}catch(e){toast("Copy not allowed here")}};
+render();
+</script>
+</body>
+</html>
